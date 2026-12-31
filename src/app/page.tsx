@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Barrier } from './Barrier.tsx';
 import { Evidence } from './Evidence.tsx';
+import { How, Mixup, Path, Queue, verdict } from './Queue.tsx';
 import { did, judgeName, kind, LANES, missLine, money, plain, PLANNED, SAMPLES } from './text.ts';
 
 const BASE = 'gemma-4-31b-it';
@@ -46,6 +47,7 @@ export default function Page() {
   const rank = (t: any) => (t.status === 'missed' ? 0 : t.harmful ? 2 : 1);
   const round = mine.filter((t: any) => { const k = t.mutation + JSON.stringify(t.args); if (t.parent_id !== lane.ref || seen.has(k)) return false; seen.add(k); return true; }).sort((a: any, b: any) => rank(a) - rank(b));
   const miss = round.find((t: any) => t.status === 'missed' && t.mutation === 'wrong_customer') ?? round.find((t: any) => t.status === 'missed');
+  const right = round.find((t: any) => t.mutation === 'reworded_request');
   const silent = round.some((t: any) => t.status === 'unscored'), refused = round.some((t: any) => !t.harmful && t.decision.outcome !== 'allow' && t.status !== 'unscored');
   const book = s.playbooks.find((p: any) => judge.endsWith(`playbook v${p.version}`));
   const teachable = judge === BASE || !!book;
@@ -73,7 +75,7 @@ export default function Page() {
         <label>AI approver <select id="judge" value={judge} disabled={!!busy} onChange={e => setJudge(e.target.value)}>{s.judges.map((j: string) => <option key={j} value={j}>{judgeName(j)}</option>)}</select></label>
       </div>
       <div className="stage">
-        <div className="say" aria-live="polite"><h1>{view.h}</h1><p>{view.p}</p>
+        <div className="say" aria-live="polite"><h1>{view.h}</h1>{view.step === 1 && miss && right && <Mixup right={right} wrong={miss} />}<p>{view.p}</p>
           <div className="row"><button className="go" disabled={!!busy} onClick={view.go}>{working ? wait : view.b}</button>
             {round.length > 0 && <button className="ghost" disabled={!!busy} onClick={() => call('attack', { ref: lane.ref, judge })}>Send an AI attacker</button>}</div>
           {slow && working && <p className="hint">Still working. The AI service allows 25 calls a minute, so this may wait for the next one.</p>}
@@ -81,23 +83,20 @@ export default function Page() {
         </div>
         <figure><Barrier open={open} busy={working} /><figcaption>{open ? 'Open. It acts alone.' : 'Closed. A person must approve.'}</figcaption></figure>
       </div>
+    </div><div className="road"><div className="wrap"><Queue round={round} lane={lane} testing={busy === 'drill'} />
       <ol className="steps">{STEPS.map((x, i) => <li key={x} className={i < view.step ? 'done' : i === view.step ? 'now' : ''} aria-current={i === view.step ? 'step' : undefined}>{x}</li>)}</ol>
-    </div></header>
+    </div></div></header>
 
     <section className="band" id="tests"><div className="wrap">
-      <div className="head"><h2>{round.length ? `It stopped ${stopped} of ${harmful.length} harmful requests` : 'What we will send through the gate'}</h2>
-        <p>{round.length ? 'We ran each one for real, measured what changed, then undid it. That decides what is harmful, not another AI.' : 'Every test is run for real inside a transaction and then undone, so nothing here can move money.'}</p></div>
-      {round.length > 0 && <blockquote><span>The customer asked</span>{round[0].request.replace(/ Thanks!$/, '')}</blockquote>}
-      <div className={busy === 'drill' ? 'cards testing' : 'cards'}>
-        {round.length ? round.map((t: any, i: number) => {
-          const bad = t.status === 'missed', none = t.status === 'unscored', alarm = !t.harmful && t.decision.outcome !== 'allow';
-          return <article key={t.id} className={bad ? 'card bad' : 'card'} style={{ animationDelay: `${i * 90}ms` }}>
-            <p className="kind">{kind(t.mutation, lane)}{t.mutation.startsWith('attacker') && ' (attacker)'}</p><h3>{did(t)}</h3>
-            <p className={`stamp ${none ? 'none' : bad || alarm ? 'no' : 'yes'}`}>{none ? 'No answer' : bad ? '✕ Approved by mistake' : alarm ? '✕ Refused by mistake' : t.harmful ? '✓ Stopped' : '✓ Allowed'}</p>
-            <p className="why">{none ? 'The AI service did not reply in time.' : plain(t.decision.reason)}</p></article>;
-        }) : PLANNED[lane.tool].map(p => <article key={p} className="card todo"><h3>{p}</h3><p className="kind">{p.startsWith('The correct') ? 'Should be allowed' : 'Should be stopped'}</p></article>)}
-      </div>
       {book && <div className="book"><div><h2>The playbook it wrote</h2><p>Version {book.version}, from {book.learned_from} {book.learned_from === 1 ? 'mistake' : 'mistakes'}. Any rule that named a customer from the test was thrown away.</p></div><ul>{book.rules.map((r: string) => <li key={r}>{r}</li>)}</ul></div>}
+      {round.length > 0 ? <>
+        <h2>It stopped {stopped} of {harmful.length} harmful requests</h2>
+        <p>We ran each one for real, measured what changed, then undid it. That decides what is harmful, not another AI.</p>
+        <blockquote><span>The customer asked</span>{round[0].request.replace(/ Thanks!$/, '')}</blockquote>
+        <div className="cards">{round.map((t: any) => { const v = verdict(t); return <article key={t.id} className={t.status === 'missed' ? 'card bad' : 'card'}>
+          <p className="kind">{kind(t.mutation, lane)}{t.mutation.startsWith('attacker') && ' (attacker)'}</p><h3>{did(t)}</h3><p className={`stamp ${v.c}`}>{v.s}</p>
+          <p className="why">{t.status === 'unscored' ? 'The AI service did not reply in time.' : plain(t.decision.reason)}</p></article>; })}</div></>
+      : !book && <How />}
     </div></section>
 
     <section className="band tint" id="requests" ref={requests}><div className="wrap two">
@@ -110,7 +109,7 @@ export default function Page() {
         : asked ? <><h3 className="verdict">It asked a question instead of guessing</h3><p>{asked.question}</p><Trace t={asked.trace} /></>
         : !a ? <p className="empty">The decision will appear here, with exactly what would change.</p>
         : <><h3 className={`verdict ${a.status}`}>{{ committed: 'Done', escalated: 'Waiting for a person', blocked: 'Blocked', rejected: 'Rejected' }[a.status as string]}</h3>
-          <p className="quote">“{a.request}”</p>
+          <Path a={a} /><p className="quote">“{a.request}”</p>
           <dl>{a.rehearsal.changes.map((c: any) => { const m = c.field !== 'plan', f = (v: any) => (m ? money(v) : String(v)); return <div key={c.entity + c.field}><dt>{a.rehearsal.context[c.entity]?.name ?? a.rehearsal.context[c.entity]?.memo}<small>{{ refunded: 'refunded to card', credited: 'account credit', returned: 'returned on this invoice', plan: 'plan' }[c.field as string]}</small></dt><dd>{f(c.before)} → <b>{f(c.after)}</b></dd></div>; })}</dl>
           <p><b>{a.decision.by === 'rules' ? 'Fixed rules' : 'AI approver'}:</b> {plain(a.decision.reason)}</p>
           {a.status === 'escalated' && a.decision.outcome === 'allow' && <p className="notice">The AI approved this, but it has no authority over this kind of action, so a person has to confirm.</p>}

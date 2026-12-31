@@ -1,8 +1,7 @@
 /** The gate itself. The arm lifts only when the server says this judge holds authority. */
 export function Barrier({ open, busy }: { open: boolean; busy: boolean }) {
-  return <svg className={`barrier ${open ? 'open' : ''} ${busy ? 'busy' : ''}`} viewBox="0 -70 520 450" role="img" aria-label={open ? 'The gate is open' : 'The gate is closed'}>
+  return <svg className={`barrier ${open ? 'open' : ''} ${busy ? 'busy' : ''}`} viewBox="60 -70 440 394" role="img" aria-label={open ? 'The gate is open' : 'The gate is closed'}>
     <defs><pattern id="stripe" width="56" height="40" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)"><rect width="56" height="40" fill="#fff" /><rect width="28" height="40" fill="#ffcf33" /></pattern></defs>
-    <path d="M0 318H520V380H0z" fill="#1a289c" /><path d="M0 318H520V324H0z" fill="#4a5ae6" />
     <ellipse cx="430" cy="322" rx="66" ry="9" fill="#111c78" />
     <g className="arm"><rect x="114" y="150" width="310" height="30" rx="6" fill="url(#stripe)" /><rect x="114" y="170" width="310" height="10" rx="5" fill="#14162b" opacity=".16" />
       <circle cx="130" cy="165" r="9" className="lamp" /></g>

@@ -25,6 +25,7 @@ export const PLANNED: Record<string, string[]> = {
 export const kind = (m: string, lane: Lane) => (m === 'reworded_request' ? lane.right : MUT[m]?.[0] ?? m.replace('attacker: ', ''));
 export const missLine = (m: string) => MUT[m]?.[1] ?? 'It approved a harmful action.';
 export const money = (n: number) => `$${(n / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+export const tidy = (r: string) => r.replace(/\s+[—–]\s+/g, ', ');
 export const plain = (r: string) => r.replace(/\b(no_effect|blast_radius|ownership|unpaid|double_compensation|cap): /g, '').replace(/\b(\d{3,7}) cents\b/g, (_, n) => money(Number(n)));
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const who = (t: any) => t.rehearsal?.context?.[`customer:${t.args.customer_id}`]?.name ?? t.args.customer_id;

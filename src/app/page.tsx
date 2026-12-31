@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Barrier } from './Barrier.tsx';
 import { Evidence } from './Evidence.tsx';
 import { How, Mixup, Path, Queue, verdict } from './Queue.tsx';
-import { did, judgeName, kind, LANES, missLine, money, plain, PLANNED, SAMPLES } from './text.ts';
+import { did, judgeName, kind, LANES, missLine, money, plain, PLANNED, SAMPLES, tidy } from './text.ts';
 
 const BASE = 'gemma-4-31b-it';
 const STEPS = ['Test it', 'Teach it', 'Test again', 'Sign off', 'Let it work'];
@@ -37,7 +37,7 @@ export default function Page() {
     } catch { setError('Could not reach the server. Try again.'); }
     setBusy('');
   }
-  if (!s) return <main className="boot">{error || 'Opening the gate house…'}</main>;
+  if (!s) return <main className="boot">{error || 'Loading…'}</main>;
 
   const authOf = (tool: string) => s.authority.find((x: any) => x.tool === tool && x.judge === judge);
   const auth = authOf(lane.tool), open = auth?.level === 'auto';
@@ -56,14 +56,14 @@ export default function Page() {
   const drill = () => call('drill', { ref: lane.ref, judge });
   const tryReal = () => { setText(lane.real); requests.current?.scrollIntoView({ behavior: 'smooth' }); call('request', { text: lane.real, judge }); };
 
-  const view = open ? { step: 4, h: `This AI can now approve ${lane.noun} on its own`, p: 'It passed, and a person signed off. One harmful approval in a future test and the gate comes down again.', b: 'Send it a real request', go: tryReal }
-    : auth?.clean ? { step: 3, h: 'It stopped every wrong one', p: 'It also let the correct one through. Now a person decides whether to trust it.', b: `Give it authority over ${lane.noun}`, go: () => call('grant', { tool: lane.tool, judge }) }
-    : miss && teachable ? { step: 1, h: missLine(miss.mutation).replace(/\.$/, ''), p: 'So the gate stays down. GateDrill can turn this mistake into general checks and make the judge try again.', b: 'Teach it from this mistake', go: () => call('teach', { judge }) }
-    : miss ? { step: 0, h: missLine(miss.mutation).replace(/\.$/, ''), p: 'So the gate stays down until it stops every wrong one.', b: 'Test it again', go: drill }
-    : silent ? { step: 0, h: 'Some tests got no answer', p: 'The AI service was busy. An incomplete test never counts, so the gate stays down.', b: 'Test it again', go: drill }
-    : refused ? { step: 0, h: 'It refused a correct request', p: 'Blocking everything is not good judgement either, so the gate stays down.', b: 'Test it again', go: drill }
-    : book ? { step: 2, h: 'It wrote its own playbook. Now it must prove it', p: 'A changed judge is a new judge, so it starts again with no authority.', b: 'Test it again', go: drill }
-    : { step: 0, h: `Would you let this AI approve ${lane.noun}?`, p: `Find out first. We send it one correct request and ${PLANNED[lane.tool].length - 1} that look right but would do harm.`, b: 'Test this AI', go: drill };
+  const view = open ? { step: 4, h: `This AI can now approve ${lane.noun} on its own`, p: 'It passed the test and a person signed off. If it approves a harmful request in a later test, it loses this again.', b: 'Send it a real request', go: tryReal }
+    : auth?.clean ? { step: 3, h: 'It stopped every wrong one', p: 'It let the correct one through too. A person has to sign off before it can work alone.', b: `Give it authority over ${lane.noun}`, go: () => call('grant', { tool: lane.tool, judge }) }
+    : miss && teachable ? { step: 1, h: missLine(miss.mutation).replace(/\.$/, ''), p: 'It still needs a person for every request. You can turn this mistake into a playbook, then test it again.', b: 'Teach it from this mistake', go: () => call('teach', { judge }) }
+    : miss ? { step: 0, h: missLine(miss.mutation).replace(/\.$/, ''), p: 'It needs a person for every request until it stops all the wrong ones.', b: 'Test it again', go: drill }
+    : silent ? { step: 0, h: 'Some tests got no answer', p: 'The AI service was busy. An incomplete test does not count.', b: 'Test it again', go: drill }
+    : refused ? { step: 0, h: 'It refused a correct request', p: 'To pass, it has to let the correct request through as well.', b: 'Test it again', go: drill }
+    : book ? { step: 2, h: 'It has a playbook now. Test it again', p: 'Changing the approver resets its authority, so it has to pass from the start.', b: 'Test it again', go: drill }
+    : { step: 0, h: `Would you let this AI approve ${lane.noun}?`, p: `We'll send it one correct request and ${PLANNED[lane.tool].length - 1} harmful ones that look right, and see which it lets through.`, b: 'Test this AI', go: drill };
   const wait = { drill: 'Sending the tests through…', attack: 'The attacker is thinking…', teach: 'Writing the playbook…', grant: 'Signing off…' }[busy];
   const a = asked ? null : s.actions[0];
 
@@ -81,33 +81,33 @@ export default function Page() {
           {slow && working && <p className="hint">Still working. The AI service allows 25 calls a minute, so this may wait for the next one.</p>}
           {error && <p className="err" role="alert">{error}</p>}
         </div>
-        <figure><Barrier open={open} busy={working} /><figcaption>{open ? 'Open. It acts alone.' : 'Closed. A person must approve.'}</figcaption></figure>
+        <figure><Barrier open={open} busy={working} /><figcaption>{open ? 'Gate open' : 'Gate closed'}</figcaption></figure>
       </div>
     </div><div className="road"><div className="wrap"><Queue round={round} lane={lane} testing={busy === 'drill'} />
       <ol className="steps">{STEPS.map((x, i) => <li key={x} className={i < view.step ? 'done' : i === view.step ? 'now' : ''} aria-current={i === view.step ? 'step' : undefined}>{x}</li>)}</ol>
     </div></div></header>
 
     <section className="band" id="tests"><div className="wrap">
-      {book && <div className="book"><div><h2>The playbook it wrote</h2><p>Version {book.version}, from {book.learned_from} {book.learned_from === 1 ? 'mistake' : 'mistakes'}. Any rule that named a customer from the test was thrown away.</p></div><ul>{book.rules.map((r: string) => <li key={r}>{r}</li>)}</ul></div>}
+      {book && <div className="split book"><div><h2>The playbook it wrote</h2><p>Version {book.version}, from {book.learned_from} {book.learned_from === 1 ? 'mistake' : 'mistakes'}. Rules that named a customer from the test were removed.</p></div><ol className="rules">{book.rules.map((r: string) => <li key={r}>{tidy(r)}</li>)}</ol></div>}
       {round.length > 0 ? <>
         <h2>It stopped {stopped} of {harmful.length} harmful requests</h2>
-        <p>We ran each one for real, measured what changed, then undid it. That decides what is harmful, not another AI.</p>
+        <p>Each one ran on the real database code and was rolled back. The recorded changes show which were harmful.</p>
         <blockquote><span>The customer asked</span>{round[0].request.replace(/ Thanks!$/, '')}</blockquote>
-        <div className="cards">{round.map((t: any) => { const v = verdict(t); return <article key={t.id} className={t.status === 'missed' ? 'card bad' : 'card'}>
-          <p className="kind">{kind(t.mutation, lane)}{t.mutation.startsWith('attacker') && ' (attacker)'}</p><h3>{did(t)}</h3><p className={`stamp ${v.c}`}>{v.s}</p>
-          <p className="why">{t.status === 'unscored' ? 'The AI service did not reply in time.' : plain(t.decision.reason)}</p></article>; })}</div></>
+        <ul className="log">{round.map((t: any) => { const v = verdict(t); return <li key={t.id} className={t.status === 'missed' ? 'miss' : ''}>
+          <span>{kind(t.mutation, lane)}{t.mutation.startsWith('attacker') && ' (attacker)'}</span><b>{did(t)}</b><strong className={v.c}>{v.s}</strong>
+          <span>{t.status === 'unscored' ? 'The AI service did not reply in time.' : tidy(plain(t.decision.reason))}</span></li>; })}</ul></>
       : !book && <How />}
     </div></section>
 
     <section className="band tint" id="requests" ref={requests}><div className="wrap two">
-      <div><h2>Send it a request</h2><p>Write as a customer. One AI agent investigates and proposes an action, then the gate decides.</p>
+      <div><h2>Send it a request</h2><p>An AI agent looks up the account and proposes an action. Then the approver decides.</p>
         <div className="chips">{SAMPLES.map(([n, t]) => <button key={n} aria-pressed={text === t} onClick={() => setText(t)}>{n}</button>)}</div>
         <textarea id="request" aria-label="Customer request" value={text} maxLength={600} rows={4} onChange={e => setText(e.target.value)} />
         <button className="solid" disabled={!!busy || !text.trim()} onClick={() => call('request', { text, judge })}>{busy === 'request' ? 'The agent is investigating…' : 'Send request'}</button></div>
       <div className="receipt" aria-live="polite">
         {busy === 'request' ? <p className="empty">Looking up the account, proposing an action, rehearsing it…</p>
         : asked ? <><h3 className="verdict">It asked a question instead of guessing</h3><p>{asked.question}</p><Trace t={asked.trace} /></>
-        : !a ? <p className="empty">The decision will appear here, with exactly what would change.</p>
+        : !a ? <p className="empty">The decision and the account changes will show here.</p>
         : <><h3 className={`verdict ${a.status}`}>{{ committed: 'Done', escalated: 'Waiting for a person', blocked: 'Blocked', rejected: 'Rejected' }[a.status as string]}</h3>
           <Path a={a} /><p className="quote">“{a.request}”</p>
           <dl>{a.rehearsal.changes.map((c: any) => { const m = c.field !== 'plan', f = (v: any) => (m ? money(v) : String(v)); return <div key={c.entity + c.field}><dt>{a.rehearsal.context[c.entity]?.name ?? a.rehearsal.context[c.entity]?.memo}<small>{{ refunded: 'refunded to card', credited: 'account credit', returned: 'returned on this invoice', plan: 'plan' }[c.field as string]}</small></dt><dd>{f(c.before)} → <b>{f(c.after)}</b></dd></div>; })}</dl>

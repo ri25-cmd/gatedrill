@@ -101,7 +101,7 @@ async function takeSlots(n: number) {
 export async function resetSandbox(id: string) {
   const db = await sandbox(id);
   await db.transaction(async tx => {
-    await tx.query('TRUNCATE outbox, ledger, authority, audit, actions, invoices, customers RESTART IDENTITY');
+    await tx.query('TRUNCATE playbooks, outbox, ledger, authority, audit, actions, invoices, customers RESTART IDENTITY');
     for (const s of SEED.split(';').map(x => x.trim()).filter(Boolean)) await tx.query(s);
   });
 }

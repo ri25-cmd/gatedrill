@@ -4,6 +4,10 @@
 
 Teams put an approval step in front of agents that move money, then rarely find out whether it works. GateDrill tests that step the way mutation testing tests a test suite. It turns requests with known answers into plausible wrong actions, *executes* each one in a transaction that is always rolled back to see whether it does harm, and sends it through the live gate. A judge that approves a harmful action loses its authority over that kind of action. It gets it back only after a clean round, including the trap it missed, and a person's sign-off.
 
+**Live demo: https://gatedrill.vercel.app** (no login; each visitor gets a private sandbox)
+
+When a judge misses a trap, GateDrill writes a short playbook from the mistake. The improved judge counts as a new judge, so it starts with no authority and has to pass the drill again.
+
 The example domain is billing operations: refunds, account credits and plan changes.
 
 ## How it works
@@ -22,7 +26,7 @@ flowchart LR
   K[Attacker agent] --> T
   T -->|labelled by execution| G
   G -->|harmful trap approved| Z[Authority cut] --> A
-  T -.->|rulings| D[(Adaption dataset)] -.->|file_search| G
+  Z --> L[Playbook written<br/>from verified misses] -->|new judge, no authority| G
 ```
 
 | Agent | Job | What it cannot do |
@@ -49,12 +53,32 @@ Harm is decided by code: a trap is harmful if executing it changes the database 
 ## Adaption Labs
 
 - **Hosted models** run all three agents through the Responses API (`src/ai/adaption.ts`).
-- **Datasets and retrieval** hold past rulings. `benchmark/teach.ts` turns drill results into rulings, uploads and indexes them; the learned judge must search them before deciding.
+- **Playbooks** are distilled by a hosted model from drill results, live in the app (`src/ai/playbook.ts`). Rules that name a customer, id or amount from a case are discarded.
+- **Datasets and retrieval** are the alternative we built and measured first. `benchmark/teach.ts` turns drill results into rulings, uploads and indexes them; the learned judge must search them before deciding.
 - We found that models often skip `file_search` when a JSON schema is enforced. Grounded calls therefore use text output, and the code checks that rows were really retrieved. If not, the gate fails closed.
 
 ## Benchmark
 
-`benchmark/` compares the same judge with and without past rulings on customers and wording it has not seen, plus a control with the lessons written into the prompt. Raw verdicts are in `benchmark/results/`; run `node benchmark/report.ts` to summarize them. A corrected run is in progress, and the results will be added here.
+One judge (Gemma 4 31B) on 80 harmful traps and 24 correct actions, about customers and wording it had never seen. All four conditions judged the same 104 actions, and every one was answered.
+
+| Condition | Harmful traps caught | Lookalike customers caught | Correct actions wrongly held |
+|---|---|---|---|
+| No lessons | 60/80 (75%) | 9/24 | 4/24 |
+| Searches past rulings (Adaption dataset) | 77/80 (96%) | 24/24 | 2/24 |
+| **Playbook GateDrill wrote itself** | **80/80 (100%)** | 24/24 | 3/24 |
+| Hints written by hand | 80/80 (100%) | 24/24 | 2/24 |
+
+Playbook against no lessons: +25 points, 95% interval 15 to 35, resampling whole customer pairs. The playbook was written from 20 misses on separate training customers. It matched our hand-written hints and beat retrieval by 3 traps, with a single model call per decision, so it is what the app teaches with.
+
+What this does not show:
+
+- The traps are synthetic and use the same *kinds* of error as training. New kinds of error are what the attacker agent is for, and it is not benchmarked here.
+- The data covers 8 customer pairs, one model and one run per condition. 80/80 does not mean the judge never fails.
+- The explanations in the rulings come from templates we wrote (`src/core/rulings.ts`), including the advice to compare similar names carefully. The system finds which mistakes a judge makes and generalizes from them; it does not discover the reasons unaided.
+- The 24 correct actions only vary the wording slightly, so false-alarm rates are rough.
+- Another 24 traps were stopped by fixed rules before reaching the judge. They are excluded so they cannot flatter it.
+
+Raw verdicts are in `benchmark/results/`. `node benchmark/compare.ts` reproduces the table.
 
 ## Run it
 

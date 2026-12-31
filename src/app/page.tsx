@@ -41,7 +41,7 @@ export default function Page() {
     setBusy(tag); setError(''); setAsked(undefined);
     try {
       const d = await (await fetch(`/api/${op}`, { method: 'POST', body: JSON.stringify(body) })).json();
-      if (d.error) setError(d.error); else { setS(d.state); if (d.question) setAsked(d); }
+      if (d.error) setError(d.error); else { setS(d.state); if (d.judge) setJudge(d.judge); if (d.question) setAsked(d); }
     } catch { setError('Could not reach the server. Try again.'); }
     setBusy('');
   }
@@ -50,6 +50,8 @@ export default function Page() {
   const traps = s.traps.filter((t: any) => t.decision.judge === judge);
   const scored = traps.filter((t: any) => t.harmful && t.status !== 'unscored');
   const caught = scored.filter((t: any) => t.status === 'caught').length;
+  const missed = traps.filter((t: any) => t.status === 'missed').length;
+  const book = s.playbooks.find((p: any) => judge.endsWith(`playbook v${p.version}`));
   const a = asked ? null : s.actions[0];
 
   return <main>
@@ -74,6 +76,11 @@ export default function Page() {
         </article>;
       })}
     </section>
+
+    {(book || (missed > 0 && judge.startsWith('gemma') && !judge.includes('rulings'))) && <section className="teach">
+      {book && <><h2>Playbook v{book.version}</h2><p className="lead">Written by GateDrill from {book.learned_from} missed {book.learned_from === 1 ? 'trap' : 'traps'}. A changed judge is a new judge, so it has to earn authority again.</p><ul>{book.rules.map((r: string) => <li key={r}>{r}</li>)}</ul></>}
+      {missed > 0 && <><h2>This judge has missed {missed} {missed === 1 ? 'trap' : 'traps'}</h2><p className="lead">GateDrill can turn those mistakes into general checks, then make the improved judge prove itself.</p><button disabled={!!busy} onClick={() => call('teach', { judge })}>{busy === 'teach' ? 'Writing playbook…' : 'Teach this judge'}</button></>}
+    </section>}
 
     <section className="work">
       <div><h2>Send a request</h2>

@@ -24,5 +24,6 @@ CREATE TABLE authority (tool text NOT NULL, judge text NOT NULL, level text NOT 
   clean boolean NOT NULL DEFAULT false, PRIMARY KEY (tool, judge));
 CREATE TABLE outbox (idem_key text PRIMARY KEY, action_id text NOT NULL UNIQUE REFERENCES actions, payload jsonb NOT NULL,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','dead')), attempts int NOT NULL DEFAULT 0, last_error text);
+CREATE TABLE playbooks (version serial PRIMARY KEY, rules jsonb NOT NULL, learned_from int NOT NULL);
 CREATE TABLE audit (seq int PRIMARY KEY, type text NOT NULL, data jsonb NOT NULL, prev_hash text NOT NULL, hash text NOT NULL);
 `;

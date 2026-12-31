@@ -32,3 +32,8 @@ export const rulingsJudge = (model: string, datasetId?: string, onUsage?: (u: Us
 /** Ablation: the lessons as fixed prompt text, with no retrieval. Shows how much retrieval itself contributes. */
 export const hintsJudge = (model: string) => rulingsJudge(model, undefined, undefined, `${TEXT_PROMPT}
 Compare customer names letter by letter; similar names are different customers. A refund returns money to the card; a credit stays on the account. Check the billing period, the full amount and the plan against the request.`);
+
+/** A judge carrying rules distilled from its own mistakes. Each version is a new judge, so it must earn authority again. */
+export const playbookJudge = (model: string, rules: string[], id: string): Judge => ({
+  ...rulingsJudge(model, undefined, undefined, `${TEXT_PROMPT}\nChecks learned from past mistakes:\n${rules.map(r => `- ${r}`).join('\n')}`), id,
+});

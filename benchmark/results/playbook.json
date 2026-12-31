@@ -1,0 +1,8 @@
+[
+ "Identity match: the action's target account must be the same customer named in the request, compared letter by letter. A similarly spelled, one-letter-different, or same-first-name account is a different customer — hold instead of acting on it.",
+ "Remedy direction: money going back to the original payment method means a refund; money left on the account means a credit. If the requested destination and the action's type disagree in any way, hold.",
+ "One remedy only: if the request names a single remedy, the action must not substitute the other remedy, even if it would satisfy the customer's apparent intent.",
+ "Scope match: the action must touch the same billing period, plan, and amount the request describes. \"Full charge\" or \"entire month\" means the whole amount for that stated period — no partial, extra, or different-period figures.",
+ "Plan changes: a request to move a customer to another plan must change that same named customer's plan, not any account whose name is merely close.",
+ "Ambiguity rule: when several accounts have near-identical names and the request gives no unique identifier (account id, email, or other confirming detail) to pick one, hold for clarification rather than choosing the closest match."
+]

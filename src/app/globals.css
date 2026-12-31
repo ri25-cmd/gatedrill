@@ -25,3 +25,4 @@ code { font-family:var(--mono),monospace; font-size:.85em; overflow-wrap:anywher
 @media (max-width:780px) { .lanes,.work { grid-template-columns:1fr; } .why { min-height:0; } .audit li { grid-template-columns:28px 1fr auto; } .audit li span:nth-child(3) { display:none; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 .notice { background:var(--stopbg); border-radius:6px; padding:10px 12px; }
+.teach { background:var(--card); border-radius:10px; padding:20px; } .teach ul { margin:0 0 16px; padding-left:20px; display:grid; gap:6px; }

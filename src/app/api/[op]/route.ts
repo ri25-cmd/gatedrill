@@ -55,7 +55,7 @@ async function state(db: Db) {
   const [actions, traps, authority, outbox, audit, broken] = [
     await db.query(`SELECT a.id, a.request, a.tool, a.args, a.status, a.rehearsal, a.decision, a.trace, o.status AS delivery FROM actions a LEFT JOIN outbox o ON o.action_id=a.id
       WHERE a.kind='real' AND a.status<>'reference' ORDER BY a.created_at DESC LIMIT 20`),
-    await db.query(`SELECT id, parent_id, mutation, tool, args, status, harmful, rehearsal, decision FROM actions WHERE kind='trap' ORDER BY created_at DESC LIMIT 60`),
+    await db.query(`SELECT id, parent_id, mutation, request, tool, args, status, harmful, rehearsal, decision FROM actions WHERE kind='trap' ORDER BY created_at DESC LIMIT 60`),
     await db.query('SELECT * FROM authority ORDER BY tool, judge'),
     await db.query('SELECT count(*)::int n FROM outbox'),
     await db.query('SELECT seq, type, data, hash FROM audit ORDER BY seq DESC LIMIT 12'),

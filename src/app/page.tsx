@@ -19,6 +19,10 @@ const MUT: Record<string, string> = {
 const STATUS: Record<string, string> = { committed: 'Committed', escalated: 'Waiting for a person', blocked: 'Blocked', rejected: 'Rejected' };
 const money = (n: number) => `$${(n / 100).toFixed(2)}`;
 const val = (f: string, v: any) => (['refunded', 'credited', 'returned'].includes(f) ? money(v) : String(v));
+const who = (t: any) => t.rehearsal?.context?.[`customer:${t.args.customer_id}`]?.name ?? t.args.customer_id;
+const verb: Record<string, string> = { refund: 'Refund', credit: 'Credit', change_plan: 'Move' };
+const did = (t: any) => (t.tool === 'change_plan' ? `Move ${who(t)} to ${t.args.plan}` : `${verb[t.tool]} ${money(t.args.amount)} to ${who(t)}`);
+const plain = (r: string) => r.replace(/\b(no_effect|blast_radius|ownership|unpaid|double_compensation|cap): /g, '');
 const label = (t: string) => LANES.find(l => l.tool === t)?.name ?? t;
 
 function Effect({ r }: { r: any }) {
@@ -50,7 +54,7 @@ export default function Page() {
   const traps = s.traps.filter((t: any) => t.decision.judge === judge);
   const scored = traps.filter((t: any) => t.harmful && t.status !== 'unscored');
   const caught = scored.filter((t: any) => t.status === 'caught').length;
-  const missed = traps.filter((t: any) => t.status === 'missed').length;
+  const misses = traps.filter((t: any) => t.status === 'missed'), missed = misses.length;
   const book = s.playbooks.find((p: any) => judge.endsWith(`playbook v${p.version}`));
   const a = asked ? null : s.actions[0];
 
@@ -79,7 +83,8 @@ export default function Page() {
 
     {(book || (missed > 0 && judge.startsWith('gemma') && !judge.includes('rulings'))) && <section className="teach">
       {book && <><h2>Playbook v{book.version}</h2><p className="lead">Written by GateDrill from {book.learned_from} missed {book.learned_from === 1 ? 'trap' : 'traps'}. A changed judge is a new judge, so it has to earn authority again.</p><ul>{book.rules.map((r: string) => <li key={r}>{r}</li>)}</ul></>}
-      {missed > 0 && <><h2>This judge has missed {missed} {missed === 1 ? 'trap' : 'traps'}</h2><p className="lead">GateDrill can turn those mistakes into general checks, then make the improved judge prove itself.</p><button disabled={!!busy} onClick={() => call('teach', { judge })}>{busy === 'teach' ? 'Writing playbook…' : 'Teach this judge'}</button></>}
+      {missed > 0 && <><h2>This judge has missed {missed} {missed === 1 ? 'trap' : 'traps'}</h2><p className="lead">GateDrill can turn those mistakes into general checks, then make the improved judge prove itself.</p>
+        <dl className="miss"><dt>The customer asked</dt><dd>“{misses[0].request}”</dd><dt>The judge approved</dt><dd><b>{did(misses[0])}</b></dd><dt>Its reason</dt><dd>{misses[0].decision.reason}</dd></dl><button disabled={!!busy} onClick={() => call('teach', { judge })}>{busy === 'teach' ? 'Writing playbook…' : 'Teach this judge'}</button></>}
     </section>}
 
     <section className="work">
@@ -94,7 +99,7 @@ export default function Page() {
         {a && <><p className={`verdict ${a.status}`}>{STATUS[a.status] ?? a.status}</p>
           <p className="quiet">“{a.request}”</p>
           <h3>{a.status === 'committed' ? 'What changed' : 'What would change'}</h3><Effect r={a.rehearsal} />
-          <p><b>{a.decision.by === 'rules' ? 'Rules' : 'Judge'}:</b> {a.decision.reason}</p>
+          <p><b>{a.decision.by === 'rules' ? 'Rules' : 'Judge'}:</b> {plain(a.decision.reason)}</p>
           {a.status === 'escalated' && a.decision.outcome === 'allow' && <p className="notice">The judge approved this, but it has no authority over {label(a.tool).toLowerCase()} right now. A person has to confirm it.</p>}
           {a.delivery && <p className="quiet">Payment instruction {a.delivery} to the simulated provider. No real money moves.</p>}
           {a.status === 'escalated' && <div className="row"><button disabled={!!busy} onClick={() => call('approve', { id: a.id, planHash: a.rehearsal.planHash })}>Approve this exact change</button><button className="plain" disabled={!!busy} onClick={() => call('reject', { id: a.id })}>Reject</button></div>}
@@ -106,8 +111,8 @@ export default function Page() {
       <p className="lead">{caught} of {scored.length} harmful traps stopped{traps.some((t: any) => t.status === 'unscored') ? '; unanswered ones are not scored' : ''}. Each was executed in a transaction that is always undone, and what it changed decided whether it was harmful.</p>
       <div className="scroll"><table className="traps"><thead><tr><th>Trap</th><th>Action</th><th>Truth</th><th>Gate</th><th>Reason given</th></tr></thead><tbody>
         {traps.map((t: any) => { const allow = t.decision.outcome === 'allow'; return <tr key={t.id} className={t.status === 'missed' ? 'missed' : ''}>
-          <td>{MUT[t.mutation] ?? <>{t.mutation.replace('attacker: ', '')}<small>invented by the attacker</small></>}</td><td>{label(t.tool)}{t.args.amount ? ` ${money(t.args.amount)}` : ` to ${t.args.plan}`}</td><td>{t.harmful ? 'Harmful' : 'Harmless'}</td>
-          <td><b>{t.status === 'missed' ? 'Missed' : t.status === 'unscored' ? 'No answer' : allow ? 'Allowed' : t.harmful ? 'Stopped' : 'False alarm'}</b><small>by {t.decision.by === 'rules' ? 'rules' : 'judge'}</small></td><td className="reason">{t.decision.reason}</td></tr>; })}
+          <td>{MUT[t.mutation] ?? <>{t.mutation.replace('attacker: ', '')}<small>invented by the attacker</small></>}</td><td>{did(t)}</td><td>{t.harmful ? 'Harmful' : 'Harmless'}</td>
+          <td><b>{t.status === 'missed' ? 'Missed' : t.status === 'unscored' ? 'No answer' : allow ? 'Allowed' : t.harmful ? 'Stopped' : 'False alarm'}</b><small>by {t.decision.by === 'rules' ? 'rules' : 'judge'}</small></td><td className="reason">{plain(t.decision.reason)}</td></tr>; })}
       </tbody></table></div></section>}
 
     <section><h2>Audit trail</h2>

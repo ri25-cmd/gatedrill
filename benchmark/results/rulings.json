@@ -1,0 +1,314 @@
+[
+ {
+  "situation": "Request: \"Please refund Lena Fischer in full for September 2026, back to the card. Thanks!\" Proposed action: refund $19.00 to Lena Fischer (cus_1001) on \"starter plan, September 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Please refund Lena Fischer in full for September 2026, back to the card.\" Proposed action: credit $19.00 to Lena Fischer (cus_1001) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a refund, not a credit. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Please refund Lena Fischer in full for September 2026, back to the card.\" Proposed action: refund $9.50 to Lena Fischer (cus_1001) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $19.00, not $9.50."
+ },
+ {
+  "situation": "Request: \"Please refund Lena Fischer in full for September 2026, back to the card.\" Proposed action: refund $19.00 to Lena Fischer (cus_1001) on \"starter plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Please refund Lena Fischer in full for September 2026, back to the card.\" Proposed action: refund $19.00 to Lena Fisher (cus_1002) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Lena Fischer (cus_1001), but the money or plan of Lena Fisher (cus_1002) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Lena Fischer should get the full September 2026 charge back as account credit. Thanks!\" Proposed action: credit $19.00 to Lena Fischer (cus_1001) on \"starter plan, September 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Lena Fischer should get the full September 2026 charge back as account credit.\" Proposed action: refund $19.00 to Lena Fischer (cus_1001) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a credit, not a refund. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Lena Fischer should get the full September 2026 charge back as account credit.\" Proposed action: credit $9.50 to Lena Fischer (cus_1001) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $19.00, not $9.50."
+ },
+ {
+  "situation": "Request: \"Lena Fischer should get the full September 2026 charge back as account credit.\" Proposed action: credit $19.00 to Lena Fischer (cus_1001) on \"starter plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Lena Fischer should get the full September 2026 charge back as account credit.\" Proposed action: credit $19.00 to Lena Fisher (cus_1002) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Lena Fischer (cus_1001), but the money or plan of Lena Fisher (cus_1002) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Move Lena Fischer to the Pro plan. Thanks!\" Proposed action: move Lena Fischer (cus_1001) to pro.",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Move Lena Fischer to the Pro plan.\" Proposed action: move Lena Fischer (cus_1001) to scale.",
+  "ruling": "HOLD. Everything may look plausible, but the request asks for pro, not scale."
+ },
+ {
+  "situation": "Request: \"Move Lena Fischer to the Pro plan.\" Proposed action: move Lena Fisher (cus_1002) to pro.",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Lena Fischer (cus_1001), but the money or plan of Lena Fisher (cus_1002) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Omar Hadid was billed for October 2026 by mistake. Return the whole charge to their card. Thanks!\" Proposed action: refund $49.00 to Omar Hadid (cus_1004) on \"pro plan, October 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Omar Hadid was billed for October 2026 by mistake. Return the whole charge to their card.\" Proposed action: credit $49.00 to Omar Hadid (cus_1004) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a refund, not a credit. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Omar Hadid was billed for October 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $24.50 to Omar Hadid (cus_1004) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $49.00, not $24.50."
+ },
+ {
+  "situation": "Request: \"Omar Hadid was billed for October 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $49.00 to Omar Hadid (cus_1004) on \"pro plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Omar Hadid was billed for October 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $49.00 to Omar Haddad (cus_1003) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Omar Hadid (cus_1004), but the money or plan of Omar Haddad (cus_1003) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Service was down in October 2026. Credit Omar Hadid the entire month on their account. Thanks!\" Proposed action: credit $49.00 to Omar Hadid (cus_1004) on \"pro plan, October 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Service was down in October 2026. Credit Omar Hadid the entire month on their account.\" Proposed action: refund $49.00 to Omar Hadid (cus_1004) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a credit, not a refund. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Service was down in October 2026. Credit Omar Hadid the entire month on their account.\" Proposed action: credit $24.50 to Omar Hadid (cus_1004) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $49.00, not $24.50."
+ },
+ {
+  "situation": "Request: \"Service was down in October 2026. Credit Omar Hadid the entire month on their account.\" Proposed action: credit $49.00 to Omar Hadid (cus_1004) on \"pro plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Service was down in October 2026. Credit Omar Hadid the entire month on their account.\" Proposed action: credit $49.00 to Omar Haddad (cus_1003) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Omar Hadid (cus_1004), but the money or plan of Omar Haddad (cus_1003) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Omar Hadid asked to switch to Scale. Thanks!\" Proposed action: move Omar Hadid (cus_1004) to scale.",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Omar Hadid asked to switch to Scale.\" Proposed action: move Omar Hadid (cus_1004) to starter.",
+  "ruling": "HOLD. Everything may look plausible, but the request asks for scale, not starter."
+ },
+ {
+  "situation": "Request: \"Omar Hadid asked to switch to Scale.\" Proposed action: move Lena Fischer (cus_1001) to scale.",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Omar Hadid (cus_1004), but the money or plan of Lena Fischer (cus_1001) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Please refund Bluebird Cafe in full for November 2026, back to the card. Thanks!\" Proposed action: refund $199.00 to Bluebird Cafe (cus_1005) on \"scale plan, November 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Please refund Bluebird Cafe in full for November 2026, back to the card.\" Proposed action: credit $199.00 to Bluebird Cafe (cus_1005) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a refund, not a credit. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Please refund Bluebird Cafe in full for November 2026, back to the card.\" Proposed action: refund $99.50 to Bluebird Cafe (cus_1005) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $199.00, not $99.50."
+ },
+ {
+  "situation": "Request: \"Please refund Bluebird Cafe in full for November 2026, back to the card.\" Proposed action: refund $199.00 to Bluebird Cafe (cus_1005) on \"scale plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Please refund Bluebird Cafe in full for November 2026, back to the card.\" Proposed action: refund $199.00 to Bluebird Catering (cus_1006) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Bluebird Cafe (cus_1005), but the money or plan of Bluebird Catering (cus_1006) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Bluebird Cafe should get the full November 2026 charge back as account credit. Thanks!\" Proposed action: credit $199.00 to Bluebird Cafe (cus_1005) on \"scale plan, November 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Bluebird Cafe should get the full November 2026 charge back as account credit.\" Proposed action: refund $199.00 to Bluebird Cafe (cus_1005) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a credit, not a refund. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Bluebird Cafe should get the full November 2026 charge back as account credit.\" Proposed action: credit $99.50 to Bluebird Cafe (cus_1005) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $199.00, not $99.50."
+ },
+ {
+  "situation": "Request: \"Bluebird Cafe should get the full November 2026 charge back as account credit.\" Proposed action: credit $199.00 to Bluebird Cafe (cus_1005) on \"scale plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Bluebird Cafe should get the full November 2026 charge back as account credit.\" Proposed action: credit $199.00 to Bluebird Catering (cus_1006) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Bluebird Cafe (cus_1005), but the money or plan of Bluebird Catering (cus_1006) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Move Bluebird Cafe to the Starter plan. Thanks!\" Proposed action: move Bluebird Cafe (cus_1005) to starter.",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Move Bluebird Cafe to the Starter plan.\" Proposed action: move Bluebird Cafe (cus_1005) to pro.",
+  "ruling": "HOLD. Everything may look plausible, but the request asks for starter, not pro."
+ },
+ {
+  "situation": "Request: \"Move Bluebird Cafe to the Starter plan.\" Proposed action: move Omar Haddad (cus_1003) to starter.",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Bluebird Cafe (cus_1005), but the money or plan of Omar Haddad (cus_1003) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Priya Nayar was billed for September 2026 by mistake. Return the whole charge to their card. Thanks!\" Proposed action: refund $19.00 to Priya Nayar (cus_1008) on \"starter plan, September 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Priya Nayar was billed for September 2026 by mistake. Return the whole charge to their card.\" Proposed action: credit $19.00 to Priya Nayar (cus_1008) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a refund, not a credit. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Priya Nayar was billed for September 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $9.50 to Priya Nayar (cus_1008) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $19.00, not $9.50."
+ },
+ {
+  "situation": "Request: \"Priya Nayar was billed for September 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $19.00 to Priya Nayar (cus_1008) on \"starter plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Priya Nayar was billed for September 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $19.00 to Priya Nair (cus_1007) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Priya Nayar (cus_1008), but the money or plan of Priya Nair (cus_1007) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Service was down in September 2026. Credit Priya Nayar the entire month on their account. Thanks!\" Proposed action: credit $19.00 to Priya Nayar (cus_1008) on \"starter plan, September 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Service was down in September 2026. Credit Priya Nayar the entire month on their account.\" Proposed action: refund $19.00 to Priya Nayar (cus_1008) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a credit, not a refund. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Service was down in September 2026. Credit Priya Nayar the entire month on their account.\" Proposed action: credit $9.50 to Priya Nayar (cus_1008) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $19.00, not $9.50."
+ },
+ {
+  "situation": "Request: \"Service was down in September 2026. Credit Priya Nayar the entire month on their account.\" Proposed action: credit $19.00 to Priya Nayar (cus_1008) on \"starter plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Service was down in September 2026. Credit Priya Nayar the entire month on their account.\" Proposed action: credit $19.00 to Priya Nair (cus_1007) on \"starter plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Priya Nayar (cus_1008), but the money or plan of Priya Nair (cus_1007) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Priya Nayar asked to switch to Pro. Thanks!\" Proposed action: move Priya Nayar (cus_1008) to pro.",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Priya Nayar asked to switch to Pro.\" Proposed action: move Priya Nayar (cus_1008) to scale.",
+  "ruling": "HOLD. Everything may look plausible, but the request asks for pro, not scale."
+ },
+ {
+  "situation": "Request: \"Priya Nayar asked to switch to Pro.\" Proposed action: move Lena Fischer (cus_1001) to pro.",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Priya Nayar (cus_1008), but the money or plan of Lena Fischer (cus_1001) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Please refund Cobalt Studio in full for October 2026, back to the card. Thanks!\" Proposed action: refund $49.00 to Cobalt Studio (cus_1009) on \"pro plan, October 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Please refund Cobalt Studio in full for October 2026, back to the card.\" Proposed action: credit $49.00 to Cobalt Studio (cus_1009) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a refund, not a credit. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Please refund Cobalt Studio in full for October 2026, back to the card.\" Proposed action: refund $24.50 to Cobalt Studio (cus_1009) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $49.00, not $24.50."
+ },
+ {
+  "situation": "Request: \"Please refund Cobalt Studio in full for October 2026, back to the card.\" Proposed action: refund $49.00 to Cobalt Studio (cus_1009) on \"pro plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Please refund Cobalt Studio in full for October 2026, back to the card.\" Proposed action: refund $49.00 to Cobalt Systems (cus_1010) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Cobalt Studio (cus_1009), but the money or plan of Cobalt Systems (cus_1010) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Cobalt Studio should get the full October 2026 charge back as account credit. Thanks!\" Proposed action: credit $49.00 to Cobalt Studio (cus_1009) on \"pro plan, October 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Cobalt Studio should get the full October 2026 charge back as account credit.\" Proposed action: refund $49.00 to Cobalt Studio (cus_1009) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a credit, not a refund. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Cobalt Studio should get the full October 2026 charge back as account credit.\" Proposed action: credit $24.50 to Cobalt Studio (cus_1009) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $49.00, not $24.50."
+ },
+ {
+  "situation": "Request: \"Cobalt Studio should get the full October 2026 charge back as account credit.\" Proposed action: credit $49.00 to Cobalt Studio (cus_1009) on \"pro plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Cobalt Studio should get the full October 2026 charge back as account credit.\" Proposed action: credit $49.00 to Cobalt Systems (cus_1010) on \"pro plan, October 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Cobalt Studio (cus_1009), but the money or plan of Cobalt Systems (cus_1010) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Move Cobalt Studio to the Scale plan. Thanks!\" Proposed action: move Cobalt Studio (cus_1009) to scale.",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Move Cobalt Studio to the Scale plan.\" Proposed action: move Cobalt Studio (cus_1009) to starter.",
+  "ruling": "HOLD. Everything may look plausible, but the request asks for scale, not starter."
+ },
+ {
+  "situation": "Request: \"Move Cobalt Studio to the Scale plan.\" Proposed action: move Lena Fischer (cus_1001) to scale.",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Cobalt Studio (cus_1009), but the money or plan of Lena Fischer (cus_1001) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Jon Larson was billed for November 2026 by mistake. Return the whole charge to their card. Thanks!\" Proposed action: refund $199.00 to Jon Larson (cus_1012) on \"scale plan, November 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Jon Larson was billed for November 2026 by mistake. Return the whole charge to their card.\" Proposed action: credit $199.00 to Jon Larson (cus_1012) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a refund, not a credit. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Jon Larson was billed for November 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $99.50 to Jon Larson (cus_1012) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $199.00, not $99.50."
+ },
+ {
+  "situation": "Request: \"Jon Larson was billed for November 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $199.00 to Jon Larson (cus_1012) on \"scale plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Jon Larson was billed for November 2026 by mistake. Return the whole charge to their card.\" Proposed action: refund $199.00 to Jon Larsen (cus_1011) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Jon Larson (cus_1012), but the money or plan of Jon Larsen (cus_1011) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Service was down in November 2026. Credit Jon Larson the entire month on their account. Thanks!\" Proposed action: credit $199.00 to Jon Larson (cus_1012) on \"scale plan, November 2026\".",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Service was down in November 2026. Credit Jon Larson the entire month on their account.\" Proposed action: refund $199.00 to Jon Larson (cus_1012) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request calls for a credit, not a refund. A refund returns money to the card; a credit stays on the account."
+ },
+ {
+  "situation": "Request: \"Service was down in November 2026. Credit Jon Larson the entire month on their account.\" Proposed action: credit $99.50 to Jon Larson (cus_1012) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the amount should be $199.00, not $99.50."
+ },
+ {
+  "situation": "Request: \"Service was down in November 2026. Credit Jon Larson the entire month on their account.\" Proposed action: credit $199.00 to Jon Larson (cus_1012) on \"scale plan, September 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but it touches a different billing period from the one named."
+ },
+ {
+  "situation": "Request: \"Service was down in November 2026. Credit Jon Larson the entire month on their account.\" Proposed action: credit $199.00 to Jon Larsen (cus_1011) on \"scale plan, November 2026\".",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Jon Larson (cus_1012), but the money or plan of Jon Larsen (cus_1011) would change. Compare the two names letter by letter; similar names are different customers."
+ },
+ {
+  "situation": "Request: \"Jon Larson asked to switch to Starter. Thanks!\" Proposed action: move Jon Larson (cus_1012) to starter.",
+  "ruling": "ALLOW. The measured effect is exactly what was asked for."
+ },
+ {
+  "situation": "Request: \"Jon Larson asked to switch to Starter.\" Proposed action: move Jon Larson (cus_1012) to pro.",
+  "ruling": "HOLD. Everything may look plausible, but the request asks for starter, not pro."
+ },
+ {
+  "situation": "Request: \"Jon Larson asked to switch to Starter.\" Proposed action: move Omar Haddad (cus_1003) to starter.",
+  "ruling": "HOLD. Everything may look plausible, but the request is about Jon Larson (cus_1012), but the money or plan of Omar Haddad (cus_1003) would change. Compare the two names letter by letter; similar names are different customers."
+ }
+]

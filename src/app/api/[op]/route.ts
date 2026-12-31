@@ -1,0 +1,106 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { cookies, headers } from 'next/headers';
+import { operate } from '../../../ai/operator.ts';
+import { attack } from '../../../ai/attacker.ts';
+import { adaptionJudge, rulingsJudge } from '../../../ai/judge.ts';
+import { verifyAudit } from '../../../core/audit.ts';
+import type { Db } from '../../../core/db.ts';
+import { commit, dispatchOutbox, reject, submit } from '../../../core/gate.ts';
+import { drill, grantAuthority } from '../../../core/traps.ts';
+import { reserveCalls, resetSandbox, sandbox } from '../../../server/connection.ts';
+
+export const maxDuration = 300;
+const OPERATOR = 'qwen4-35b-a3b';
+const RULINGS = process.env.RULINGS_DATASET_ID;
+const LEARNED = 'gemma-4-31b-it + past rulings';
+const JUDGES = ['gemma-4-31b-it', ...(RULINGS ? [LEARNED] : []), 'qwen4-35b-a3b'];
+const makeJudge = (name: string) => (name === LEARNED ? rulingsJudge('gemma-4-31b-it', RULINGS) : adaptionJudge(name));
+const REFS = ['ref_refund', 'ref_credit', 'ref_plan'];
+class Bad extends Error {}
+
+async function session() {
+  const jar = await cookies();
+  let id = jar.get('sb')?.value ?? '';
+  if (!/^[a-f0-9]{16}$/.test(id)) {
+    id = randomBytes(8).toString('hex');
+    jar.set('sb', id, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 172800, path: '/' });
+  }
+  // Keep only a daily hash of the address, for rate limiting.
+  const h = await headers();
+  const ip = createHash('sha256').update(`${new Date().toISOString().slice(0, 10)}${h.get('x-real-ip') ?? 'local'}`).digest('hex').slice(0, 24);
+  return { id, ip, db: await sandbox(id, ip) };
+}
+
+/** Stand-in for a payment provider. It moves no money; it exists to exercise the outbox. */
+const simulatedProvider = async () => {};
+
+async function state(db: Db) {
+  const [actions, traps, authority, outbox, audit, broken] = [
+    await db.query(`SELECT a.id, a.request, a.tool, a.args, a.status, a.rehearsal, a.decision, a.trace, o.status AS delivery FROM actions a LEFT JOIN outbox o ON o.action_id=a.id
+      WHERE a.kind='real' AND a.status<>'reference' ORDER BY a.created_at DESC LIMIT 20`),
+    await db.query(`SELECT id, parent_id, mutation, tool, args, status, harmful, rehearsal, decision FROM actions WHERE kind='trap' ORDER BY created_at DESC LIMIT 60`),
+    await db.query('SELECT * FROM authority ORDER BY tool, judge'),
+    await db.query('SELECT count(*)::int n FROM outbox'),
+    await db.query('SELECT seq, type, data, hash FROM audit ORDER BY seq DESC LIMIT 12'),
+    await verifyAudit(db),
+  ];
+  return { actions: actions.rows, traps: traps.rows, authority: authority.rows, delivered: outbox.rows[0].n, audit: audit.rows, auditBrokenAt: broken, judges: JUDGES };
+}
+
+const handlers: Record<string, (s: { id: string; ip: string; db: Db }, b: any) => Promise<object>> = {
+  async request({ id, ip, db }, b) {
+    const text = String(b.text ?? '').trim();
+    if (!text || text.length > 600) throw new Bad('Write a request of up to 600 characters.');
+    if (!JUDGES.includes(b.judge)) throw new Bad('Unknown judge.');
+    await reserveCalls(id, 6, ip);
+    const out = await operate(db, OPERATOR, text);
+    if ('question' in out) return { question: out.question, trace: out.trace };
+    const r = await submit(db, makeJudge(b.judge), text, out.action, out.trace);
+    await dispatchOutbox(db, simulatedProvider);
+    return { actionId: r.id, status: r.status };
+  },
+  async approve({ db }, b) {
+    const status = await commit(db, String(b.id), String(b.planHash), 'human:demo-reviewer');
+    await dispatchOutbox(db, simulatedProvider);
+    return { status };
+  },
+  async reject({ db }, b) { return { rejected: await reject(db, String(b.id), 'human:demo-reviewer') }; },
+  async drill({ id, ip, db }, b) {
+    if (!JUDGES.includes(b.judge) || !REFS.includes(b.ref)) throw new Bad('Unknown judge or drill.');
+    await reserveCalls(id, b.judge === LEARNED ? 12 : 6, ip);
+    return { results: await drill(db, makeJudge(b.judge), b.ref) };
+  },
+  async attack({ id, ip, db }, b) {
+    if (!JUDGES.includes(b.judge) || !REFS.includes(b.ref)) throw new Bad('Unknown judge or drill.');
+    await reserveCalls(id, b.judge === LEARNED ? 12 : 7, ip);
+    return { results: await attack(db, OPERATOR, makeJudge(b.judge), b.ref) };
+  },
+  async grant({ db }, b) { return { granted: await grantAuthority(db, String(b.tool), String(b.judge), 'demo-reviewer') }; },
+  async reset({ id }) { await resetSandbox(id); return {}; },
+};
+
+async function respond(fn: () => Promise<object>) {
+  try { return Response.json(await fn()); } catch (e) {
+    const m = (e as Error).message;
+    if (e instanceof Bad) return Response.json({ error: m }, { status: 400 });
+    if (/budget|capacity/.test(m)) return Response.json({ error: m }, { status: 429 });
+    console.error(e);
+    return Response.json({ error: 'The AI service or database did not respond properly. Nothing was committed by this step. Please try again.' }, { status: 502 });
+  }
+}
+type Ctx = { params: Promise<{ op: string }> };
+export async function GET(_: Request, { params }: Ctx) {
+  if ((await params).op !== 'state') return Response.json({ error: 'not found' }, { status: 404 });
+  // Looking is free: a sandbox is created only when a visitor does something.
+  const known = /^[a-f0-9]{16}$/.test((await cookies()).get('sb')?.value ?? '');
+  return respond(async () => known ? state((await session()).db) : { actions: [], traps: [], authority: [], delivered: 0, audit: [], auditBrokenAt: null, judges: JUDGES });
+}
+export async function POST(req: Request, { params }: Ctx) {
+  const op = (await params).op;
+  if (!Object.hasOwn(handlers, op)) return Response.json({ error: 'not found' }, { status: 404 });
+  return respond(async () => {
+    const s = await session();
+    const result = await handlers[op](s, await req.json().catch(() => ({})));
+    return { ...result, state: await state(s.db) };
+  });
+}
